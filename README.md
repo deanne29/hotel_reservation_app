@@ -1,3 +1,8 @@
+# Hotel Reservation App
+
+![Flutter CI](https://github.com/deanne29/hotel_reservation_app/actions/workflows/flutter-ci.yml/badge.svg)
+
+A Flutter-based hotel reservation application.
 # hotel_reservation_app
 
 A new Flutter project.

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hotel_reservation_app/room_type.dart';
 import 'package:hotel_reservation_app/validators.dart';
 import 'package:hotel_reservation_app/room_list_page.dart';
+import 'gemini_page.dart';
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key});
@@ -78,12 +79,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
       return;
     }
 
-    final guest = _nameController.text.trim();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Booking saved for $guest')),
-    );
-
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -91,7 +86,19 @@ class _BookingFormPageState extends State<BookingFormPage> {
           preferredRoom: _roomType,
           guestCount: _guestCount,
           checkIn: _formatDate(_checkInDate!),
+          guestName: _nameController.text.trim(),
+          phoneNumber: _phoneController.text.trim(),
+          breakfast: _breakfast,
         ),
+      ),
+    );
+  }
+
+  void _openGemini() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const GeminiPage(),
       ),
     );
   }
@@ -118,12 +125,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 20),
 
               const Text('Guest Name'),
               const SizedBox(height: 8),
-
               TextFormField(
                 controller: _nameController,
                 autovalidateMode:
@@ -139,7 +144,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
               const Text('Phone Number'),
               const SizedBox(height: 8),
-
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
@@ -156,7 +160,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
               const Text('Check-in Date'),
               const SizedBox(height: 8),
-
               OutlinedButton.icon(
                 onPressed: _selectDate,
                 icon: const Icon(Icons.calendar_month),
@@ -182,7 +185,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
               const SizedBox(height: 20),
 
               Text('Number of Guests: $_guestCount'),
-
               Slider(
                 value: _guestCount.toDouble(),
                 min: 1,
@@ -200,7 +202,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
               const Text('Room Type'),
               const SizedBox(height: 8),
-
               SegmentedButton<RoomType>(
                 segments: const [
                   ButtonSegment(
@@ -277,6 +278,21 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     padding: const EdgeInsets.all(16),
                   ),
                   child: const Text('Reserve'),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _openGemini,
+                  icon: const Icon(Icons.smart_toy),
+                  label: const Text('Gemini Assistant'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.teal,
+                    padding: const EdgeInsets.all(16),
+                  ),
                 ),
               ),
             ],

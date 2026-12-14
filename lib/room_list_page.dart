@@ -1,17 +1,24 @@
 
 import 'package:flutter/material.dart';
 import 'room_type.dart';
+import 'reservation_service.dart';
 
 class RoomListPage extends StatefulWidget {
   final RoomType preferredRoom;
   final int guestCount;
   final String checkIn;
+  final String guestName;
+  final String phoneNumber;
+  final bool breakfast;
 
   const RoomListPage({
     super.key,
     required this.preferredRoom,
     required this.guestCount,
     required this.checkIn,
+    required this.guestName,
+    required this.phoneNumber,
+    required this.breakfast,
   });
 
   @override
@@ -26,6 +33,7 @@ class _RoomListPageState extends State<RoomListPage> {
   ];
 
   late List<bool> expanded;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -58,6 +66,47 @@ class _RoomListPageState extends State<RoomListPage> {
     }
   }
 
+  Future<void> _confirmReservation() async {
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final price = getRoomPrice(widget.preferredRoom) +
+          (widget.breakfast ? 30 : 0);
+
+      await ReservationService().addReservation(
+        guestName: widget.guestName,
+        hotelName: widget.preferredRoom.displayName,
+        checkIn: widget.checkIn,
+        checkOut: 'Not specified',
+        totalPrice: price.toDouble(),
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Reservation saved successfully!'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Unable to save reservation: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -78,14 +127,12 @@ class _RoomListPageState extends State<RoomListPage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
+            Text('Guest Name: ${widget.guestName}'),
+            Text('Phone Number: ${widget.phoneNumber}'),
             Text('Check-in Date: ${widget.checkIn}'),
             Text('Number of Guests: ${widget.guestCount}'),
-
             const SizedBox(height: 20),
-
             ExpansionPanelList(
               expansionCallback: (index, isExpanded) {
                 setState(() {
@@ -120,14 +167,40 @@ class _RoomListPageState extends State<RoomListPage> {
                 );
               }),
             ),
-
             const SizedBox(height: 20),
-
             Text(
               'Your preferred room: '
               '${widget.preferredRoom.displayName}',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'Breakfast: ${widget.breakfast ? "Included" : "Not included"}',
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Total: RM${getRoomPrice(widget.preferredRoom) + (widget.breakfast ? 30 : 0)}',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _isSaving ? null : _confirmReservation,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.teal,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(16),
+                ),
+                child: _isSaving
+                    ? const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    : const Text('Confirm Reservation'),
               ),
             ),
           ],

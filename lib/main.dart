@@ -1,8 +1,17 @@
 
 import 'package:flutter/material.dart';
-import 'booking_form_page.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() {
+import 'signup_page.dart';
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const HotelReservationApp());
 }
 
@@ -20,7 +29,7 @@ class HotelReservationApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const BookingFormPage(),
+      home: const SignupPage(),
     );
   }
 }

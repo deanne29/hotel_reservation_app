@@ -7,8 +7,9 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(const HotelReservationApp());
 
-    expect(find.text('Hotel Reservation'), findsOneWidget);
-    expect(find.text('Book Your Stay'), findsOneWidget);
-    expect(find.text('Guest Name'), findsOneWidget);
+    expect(find.text('Create Account'), findsNWidgets(2));
+    expect(find.text('Sign Up'), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
   });
 }
